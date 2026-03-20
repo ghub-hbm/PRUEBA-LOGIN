@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel de Control - Zona Privada</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f4f6f9; margin: 0; }
+        .header { background: #0d6efd; color: white; padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; }
+        .main-content { padding: 40px; text-align: center; }
+        .card { background: white; padding: 30px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); max-width: 600px; margin: auto; }
+        button.logout { background: #dc3545; color: white; border: none; padding: 8px 15px; border-radius: 4px; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+<div id="protected-content" style="display:none;">
+    <div class="header">
+        <h2>Panel de Control</h2>
+        <div>
+            <span>Bienvenido, Admin</span>
+            <button class="logout" onclick="logout()">Cerrar Sesión</button>
+        </div>
+    </div>
+    
+    <div class="main-content">
+        <div class="card">
+            <h1>🔒 Zona Protegida</h1>
+            <p>Si estás viendo esto, significa que Aikido o tu navegador poseen la cookie de sesión válida.</p>
+            <p>Este es el objetivo al que Aikido debe llegar.</p>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", () => {
+        // 1. Verificación de la cookie (Al cargar la página)
+        // Buscamos si el token exacto está presente en las cookies
+        const isLoggedIn = document.cookie.split('; ').some(row => row.startsWith('session=abc123_secure_token'));
+
+        if (isLoggedIn) {
+            // Si está logueado, mostramos el contenido
+            document.getElementById('protected-content').style.display = 'block';
+        } else {
+            // Si NO está logueado, lo expulsamos inmediatamente al login
+            alert("No tienes permiso para ver esta página. Serás redirigido al login.");
+            window.location.href = 'index.html';
+        }
+    });
+
+    // Función simple para borrar la cookie y salir
+    function logout() {
+        document.cookie = "session=; path=/; max-age=0"; // Borra la cookie
+        window.location.href = 'index.html';
+    }
+</script>
+
+</body>
+</html>
