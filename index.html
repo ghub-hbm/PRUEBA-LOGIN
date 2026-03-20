@@ -5,65 +5,44 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Laboratorio SPA - Auth Dinámica</title>
     <style>
-        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; padding: 40px; background: #e9ecef; }
-        .auth-card { max-width: 320px; background: #fff; padding: 30px; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); margin: auto; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; padding: 40px; background: #e9ecef; display: flex; align-items: center; justify-content: center; height: 80vh; margin: 0; }
+        .auth-card { width: 320px; background: #fff; padding: 30px; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
         .input-box { margin-bottom: 20px; }
         .input-box label { display: block; margin-bottom: 5px; color: #333; font-weight: bold; font-size: 14px; }
-        /* Inputs limpios, sin atributos restrictivos HTML */
         .input-box input { width: 100%; padding: 10px; box-sizing: border-box; border: 1px solid #ccc; border-radius: 4px; outline: none; }
-        
-        /* Estilos para el elemento div que simula ser un botón */
-        .pseudo-btn {
-            display: block; width: 100%; padding: 12px; text-align: center;
-            background-color: #b3d4fc; color: white; border-radius: 4px; font-weight: bold;
-            cursor: not-allowed; user-select: none; box-sizing: border-box; transition: 0.3s;
-        }
-        /* Clase que se añade por JS cuando cumple la condición */
+        .pseudo-btn { display: block; width: 100%; padding: 12px; text-align: center; background-color: #b3d4fc; color: white; border-radius: 4px; font-weight: bold; cursor: not-allowed; user-select: none; box-sizing: border-box; transition: 0.3s; }
         .pseudo-btn.ready { background-color: #0d6efd; cursor: pointer; }
-        
-        #success-msg { margin-top: 20px; color: #0f5132; background: #d1e7dd; padding: 10px; border-radius: 4px; display: none; word-break: break-all; }
     </style>
 </head>
 <body>
 
 <div class="auth-card" id="auth-zone">
     <h3 style="margin-top:0;">Acceso Corporativo</h3>
-    
     <div class="input-box">
         <label>Usuario</label>
         <input type="text" id="user-field">
     </div>
-    
     <div class="input-box">
         <label>Contraseña</label>
         <input type="password" id="pass-field">
     </div>
-
     <div id="action-area"></div>
-    
-    <div id="success-msg"></div>
 </div>
 
 <script>
-    // Todo ocurre después de que el DOM cargue, evitando parseo estático inicial
     document.addEventListener("DOMContentLoaded", () => {
         const passField = document.getElementById('pass-field');
         const actionArea = document.getElementById('action-area');
-        const successMsg = document.getElementById('success-msg');
-        
-        // 1. Inyectar dinámicamente un <div> en lugar de un <button>
         const fakeButton = document.createElement('div');
         fakeButton.className = 'pseudo-btn';
         fakeButton.textContent = 'Acceder';
         actionArea.appendChild(fakeButton);
 
-        // Estado lógico interno
         let isClickable = false;
 
-        // 2. Validación dinámica usando Event Listeners (sin minlength ni required)
         passField.addEventListener('input', (e) => {
-            // Activar SOLO si la contraseña tiene más de 6 caracteres
-            if (e.target.value.length > 6) {
+            // Validación dinâmica
+            if (e.target.value.length > 6 && document.getElementById('user-field').value.length > 0) {
                 fakeButton.classList.add('ready');
                 isClickable = true;
             } else {
@@ -72,25 +51,19 @@
             }
         });
 
-        // 3. Simulación de flujo de login por eventos
         fakeButton.addEventListener('click', () => {
-            if (!isClickable) return; // Bloqueo a nivel lógico si intentan forzar el clic
-            
+            if (!isClickable) return;
             const userVal = document.getElementById('user-field').value;
             const passVal = document.getElementById('pass-field').value;
 
-            // Credenciales de prueba
             if (userVal === "admin" && passVal === "1234567") { 
-                // Generar cookie de sesión
+                // 1. IMPORTANTE: Guardar la cookie de sesión
+                // Usamos path=/ para que la cookie sea válida en todo el sitio, incluido dashboard.html
                 document.cookie = "session=abc123_secure_token; path=/; max-age=3600";
                 
-                // Modificar la vista simulando el enrutamiento de una SPA
-                document.getElementById('user-field').disabled = true;
-                passField.disabled = true;
-                fakeButton.style.display = 'none'; // Desaparece el botón
-                
-                successMsg.style.display = 'block';
-                successMsg.innerHTML = "<strong>¡Login Exitoso!</strong><br><br>Se ha guardado la cookie:<br><code>session=abc123_secure_token</code>";
+                // 2. IMPORTANTE: Redirigir físicamente a la zona privada
+                // Como es estático, simplemente cambiamos la URL a dashboard.html
+                window.location.href = 'dashboard.html';
             } else {
                 alert("Error de credenciales. Intenta con admin / 1234567");
             }
